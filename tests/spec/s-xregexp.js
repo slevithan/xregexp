@@ -807,6 +807,19 @@ describe('XRegExp()', function() {
                 expect(XRegExp('^a  (?#comment) #comment\n +$', 'x').test('aaa')).toBe(true);
             });
 
+            it('should handle long runs of whitespace and comments in linear time', function() {
+                const runs = ['#\n', ' (?#)#\n'].map((str) => str.repeat(30000));
+                const start = Date.now();
+
+                runs.forEach(function(run) {
+                    expect(XRegExp(`^a${run}+$`, 'x').test('aaa')).toBe(true);
+                    expect(XRegExp(`^(a)\\1${run}1$`, 'x').test('aa1')).toBe(true);
+                });
+
+                // Takes many seconds if the time is quadratic
+                expect(Date.now() - start).toBeLessThan(2000);
+            });
+
             it('should separate atoms', function() {
                 expect(XRegExp('^(a)()()()()()()()()()\\1 0$', 'x').test('aa0')).toBe(true);
                 expect(XRegExp('^(a)()()()()()()()()()\\1#\n0$', 'x').test('aa0')).toBe(true);
