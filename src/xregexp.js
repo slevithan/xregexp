@@ -1787,10 +1787,12 @@ XRegExp.addToken(
 );
 
 /*
- * Whitespace and line comments, in free-spacing mode (aka extended mode, flag x) only.
+ * Whitespace and line comments, in free-spacing mode (aka extended mode, flag x) only. A run of them,
+ * including any inline comments in between, is matched as one token. The handler looks past the whole
+ * run, so calling it for each part would take quadratic time.
  */
 XRegExp.addToken(
-    /\s+|#[^\n]*\n?/,
+    /(?:\s+|#[^\n]*\n?|\(\?#[^)]*\))+/,
     getContextualTokenSeparator,
     {flag: 'x'}
 );
